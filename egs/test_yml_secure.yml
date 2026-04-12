@@ -1,0 +1,100 @@
+# Secure AWS CloudFormation Configuration YAML
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Secure Configuration for AWS Resources showcasing Best Practices'
+
+Resources:
+  # ----------------------------------------------------
+  # SECURE S3 BUCKET
+  # ----------------------------------------------------
+  SecureSystemLogsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 'myapp-sys-logs-prod-secure'
+      
+      # SECURE: Explicitly Private Access Control
+      AccessControl: Private
+      
+      # SECURE: Enforce public access blocks
+      # This prevents anyone from accidentally making objects public via ACLs or Policies
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+        
+      # SECURE: Enable Server-Side Encryption (Encryption at Rest)
+      # Uses strong AES256 encryption handled by AWS KMS automatically
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+              
+      # SECURE: Enable Versioning
+      # Protects against accidental overwrites or deletes, vital for ransomware recovery
+      VersioningConfiguration:
+        Status: Enabled
+        
+      # Optional SECURE: Lifecycle rules
+      # Transition old logs to cheaper storage, and expire very old ones.
+      LifecycleConfiguration:
+        Rules:
+          - Id: TransitionOldLogs
+            Status: Enabled
+            Prefix: logs/
+            ExpirationInDays: 365
+            Transitions:
+              - TransitionInDays: 90
+                StorageClass: GLACIER
+
+  # ----------------------------------------------------
+  # BUCKET POLICY ENFORCING HTTPS
+  # ----------------------------------------------------
+  SecureBucketPolicy:
+    Type: AWS::S3::BucketPolicy
+    Properties:
+      Bucket: !Ref SecureSystemLogsBucket
+      PolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          # Deny all traffic that is NOT using HTTPS (TLS)
+          - Sid: AllowSSLRequestsOnly
+            Action: 's3:*'
+            Effect: Deny
+            Resource: 
+              - !Sub 'arn:aws:s3:::${SecureSystemLogsBucket}'
+              - !Sub 'arn:aws:s3:::${SecureSystemLogsBucket}/*'
+            Condition:
+              Bool:
+                'aws:SecureTransport': 'false'
+            Principal: '*'
+
+  # ----------------------------------------------------
+  # SECURE IAM ROLE
+  # Demonstrates Principle of Least Privilege
+  # ----------------------------------------------------
+  AppExecutionRole:
+    Type: AWS::IAM::Role
+    Properties:
+      RoleName: RestrictedAppExecutionRole
+      AssumeRolePolicyDocument:
+        Version: '2012-10-17'
+        Statement:
+          - Effect: Allow
+            Principal:
+              Service: ec2.amazonaws.com
+            Action: sts:AssumeRole
+      Policies:
+        - PolicyName: S3WriteLogPolicy
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              # Give only the required ACTION (PutObject) to the specific RESOURCE
+              - Effect: Allow
+                Action:
+                  - s3:PutObject
+                Resource: !Sub 'arn:aws:s3:::${SecureSystemLogsBucket}/logs/*'
+
+Outputs:
+  SecureBucketNameOutput:
+    Description: Best-practice secure logging bucket
+    Value: !Ref SecureSystemLogsBucket

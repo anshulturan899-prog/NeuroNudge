@@ -1,0 +1,198 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-brand-purple: var(--brand-purple);
+  --color-brand-purple-glow: var(--brand-purple-glow);
+  --color-brand-indigo: var(--brand-indigo);
+  --color-brand-info: var(--brand-info);
+  --color-brand-success: var(--brand-success);
+  --color-brand-warning: var(--brand-warning);
+  --color-brand-error: var(--brand-error);
+
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  --color-border-glass: var(--border-glass);
+  --color-bg-glass: var(--bg-glass);
+
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+:root {
+  --bg-primary: #0A0A0F;
+  --bg-secondary: #11111A;
+  --text-primary: #F9FAFB;
+  --text-secondary: #A1A1AA;
+  --text-muted: #71717A;
+
+  --brand-purple: #8B5CF6;
+  --brand-purple-glow: rgba(139, 92, 246, 0.4);
+  --brand-indigo: #6366F1;
+  --brand-info: #22D3EE;
+  --brand-success: #4ADE80;
+  --brand-warning: #FACC15;
+  --brand-error: #F87171;
+
+  --border-glass: rgba(255, 255, 255, 0.1);
+  --bg-glass: rgba(255, 255, 255, 0.03);
+}
+
+.light {
+  --bg-primary: #F9FAFB;
+  --bg-secondary: #FFFFFF;
+  --text-primary: #111827;
+  --text-secondary: #4B5563;
+  --text-muted: #6B7280;
+  
+  --brand-purple: #8B5CF6;
+  --brand-purple-glow: rgba(139, 92, 246, 0.4);
+  --brand-indigo: #6366F1;
+  --brand-info: #0284C7;
+  --brand-success: #16A34A;
+  --brand-warning: #D97706;
+  --brand-error: #DC2626;
+
+  --border-glass: rgba(0, 0, 0, 0.1);
+  --bg-glass: rgba(0, 0, 0, 0.02);
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+}
+
+.gradient-main {
+  background: linear-gradient(135deg, var(--brand-purple), var(--brand-indigo));
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, var(--brand-purple), var(--brand-indigo));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.glass-card {
+  background: var(--bg-glass);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--border-glass);
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
+}
+
+.btn-gradient {
+  background: linear-gradient(135deg, var(--brand-purple), var(--brand-indigo));
+  color: #F9FAFB;
+  transition: all 0.3s ease;
+}
+
+.btn-gradient:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0 20px var(--brand-purple-glow);
+}
+
+.btn-gradient:active {
+  transform: translateY(0);
+}
+
+/* Hide Next.js Development Build Indicator */
+nextjs-portal {
+  display: none !important;
+}
+[data-nextjs-toast] {
+  display: none !important;
+}
+
+/* 3D Dashboard Perspective Utilities */
+.dashboard-perspective {
+  perspective: 1500px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.dashboard-panel {
+  transition: box-shadow 1000ms ease, transform 1000ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform: translateZ(0);
+}
+
+.peer:hover ~ .dashboard-perspective .dashboard-panel {
+  box-shadow: 0 40px 80px -20px rgba(139, 92, 246, 0.6), 0 0 50px rgba(236, 72, 153, 0.2);
+  transform: translateZ(-30px);
+}
+
+.card-left {
+  transition: transform 1000ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: right center;
+  transform: rotateY(0deg);
+}
+
+.peer:hover ~ .dashboard-perspective .card-left {
+  transform: rotateY(18deg) translateZ(20px) translateX(40px);
+}
+
+.card-right {
+  transition: transform 1000ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  transform-origin: left center;
+  transform: rotateY(0deg);
+}
+
+.peer:hover ~ .dashboard-perspective .card-right {
+  transform: rotateY(-18deg) translateZ(20px) translateX(-40px);
+}
+
+.parallax-layer-1 {
+  transition: transform 700ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  transform: translateZ(0px);
+}
+.peer:hover ~ .dashboard-perspective .dashboard-panel .parallax-layer-1 {
+  transform: translateZ(30px);
+}
+
+.parallax-layer-2 {
+  transition: transform 700ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  transform: translateZ(0px);
+}
+.peer:hover ~ .dashboard-perspective .dashboard-panel .parallax-layer-2 {
+  transform: translateZ(60px);
+}
+
+.parallax-layer-3 {
+  transition: transform 700ms cubic-bezier(0.25, 0.8, 0.25, 1);
+  transform: translateZ(0px);
+}
+.peer:hover ~ .dashboard-perspective .dashboard-panel .parallax-layer-3 {
+  transform: translateZ(90px);
+}
+
+.neon-border {
+  border: 1px solid rgba(139, 92, 246, 0.3);
+  box-shadow: 0 0 15px rgba(139, 92, 246, 0.2), inset 0 0 10px rgba(139, 92, 246, 0.1);
+  transition: all 700ms ease;
+}
+
+.peer:hover ~ .dashboard-perspective .dashboard-panel .neon-border {
+  border: 1px solid rgba(236, 72, 153, 0.7);
+  box-shadow: 0 0 30px rgba(139, 92, 246, 0.6), inset 0 0 20px rgba(236, 72, 153, 0.3);
+}
+
+.bg-grid-pattern {
+  background-size: 40px 40px;
+  background-image: 
+    linear-gradient(to right, rgba(139, 92, 246, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.05) 1px, transparent 1px);
+}
+
+.peer:hover ~ .bg-grid-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(139, 92, 246, 0.15) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(139, 92, 246, 0.15) 1px, transparent 1px);
+}

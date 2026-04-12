@@ -1,0 +1,72 @@
+# AWS CloudFormation or Terraform representation in YAML
+AWSTemplateFormatVersion: '2010-09-09'
+Description: 'Insecure S3 Bucket CloudFormation Template'
+
+Resources:
+  # This bucket is meant for storing sensitive user uploads
+  UserUploadsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 'myapp-user-sensitive-uploads-prod'
+      
+      # VULNERABILITY 1: Public access is overly permissive
+      # PublicReadWrite allows ANYONE on the internet to list, read, and write to this bucket
+      # This leads to data breaches, ransomware by modification, and huge billing costs from abuse
+      AccessControl: PublicReadWrite
+      
+      # VULNERABILITY 2: Missing Versioning
+      # If a file is overwritten or deleted, it cannot be recovered.
+      # Needs VersioningConfiguration: Status: Enabled
+      
+      # VULNERABILITY 3: Missing Encryption at Rest
+      # Data is stored in plaintext on AWS servers.
+      # Needs BucketEncryption: ServerSideEncryptionConfiguration:...
+      
+      CorsConfiguration:
+        CorsRules:
+          - AllowedHeaders:
+              - '*'
+            AllowedMethods:
+              - GET
+              - PUT
+              - POST
+              - DELETE
+            AllowedOrigins:
+              - '*' # VULNERABILITY 4: CORS wildcard allows any site to perform actions on behalf of a user
+            ExposedHeaders:
+              - ETag
+            MaxAge: 3600
+
+  # Example of a Secure S3 bucket format (for comparison)
+  SecureSystemLogsBucket:
+    Type: AWS::S3::Bucket
+    Properties:
+      BucketName: 'myapp-sys-logs-prod'
+      
+      # SECURE: Explicitly Private
+      AccessControl: Private
+      
+      # SECURE: Block all public access via policy flags
+      PublicAccessBlockConfiguration:
+        BlockPublicAcls: true
+        IgnorePublicAcls: true
+        BlockPublicPolicy: true
+        RestrictPublicBuckets: true
+        
+      # SECURE: Enable Encryption
+      BucketEncryption:
+        ServerSideEncryptionConfiguration:
+          - ServerSideEncryptionByDefault:
+              SSEAlgorithm: AES256
+              
+      # SECURE: Enable Versioning for recovery
+      VersioningConfiguration:
+        Status: Enabled
+
+Outputs:
+  VulnerableBucketName:
+    Value: !Ref UserUploadsBucket
+    Description: Name of the vulnerable bucket
+  SecureBucketName:
+    Value: !Ref SecureSystemLogsBucket
+    Description: Name of the secure bucket

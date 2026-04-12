@@ -1,0 +1,43 @@
+# ─── Large binary / dataset files ────────────────────────────────────────────
+ml_model.pkl
+2017-10-01-juliet-test-suite-for-c-cplusplus-v1-3/
+
+# ─── Python ──────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+
+# ─── Secrets / Environment ───────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+
+# ─── Node / Next.js ──────────────────────────────────────────────────────────
+node_modules/
+.next/
+out/
+.turbo/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ─── OS / Editor ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ─── Scratch / Temp files ────────────────────────────────────────────────────
+backend/scratch/
+take_insp.py
