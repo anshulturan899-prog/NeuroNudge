@@ -6,12 +6,12 @@ services:
     startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
     envVars:
       - key: NVIDIA_API_KEY
-        sync: true
+        value: "REPLACE_IN_RENDER_DASHBOARD"
       - key: GITHUB_TOKEN
-        sync: true
+        value: "REPLACE_IN_RENDER_DASHBOARD"
       - key: SUPABASE_URL
-        sync: true
+        value: "https://pppeijsdjfwvueurkiaa.supabase.co"
       - key: SUPABASE_KEY
-        sync: true
+        value: "REPLACE_IN_RENDER_DASHBOARD"
       - key: PYTHON_VERSION
-        value: 3.11.6
+        value: "3.11.6"
