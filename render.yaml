@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: guard-ops-backend
+    runtime: python
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: cd backend && uvicorn main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: NVIDIA_API_KEY
+        sync: true
+      - key: GITHUB_TOKEN
+        sync: true
+      - key: SUPABASE_URL
+        sync: true
+      - key: SUPABASE_KEY
+        sync: true
+      - key: PYTHON_VERSION
+        value: 3.11.6

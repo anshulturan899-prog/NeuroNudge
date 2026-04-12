@@ -8,7 +8,6 @@ import { useTheme } from "../lib/useTheme";
 
 export function Navbar() {
   const router = useRouter();
-  const { isDark, toggleTheme } = useTheme();
 
   const handleLogout = async () => {
     await logoutAction(router);
@@ -31,19 +30,7 @@ export function Navbar() {
 
           <div className="w-[1px] h-4 bg-border-glass" />
 
-          {/* Day / Night Toggle */}
-          <button
-            onClick={toggleTheme}
-            aria-label="Toggle theme"
-            className="p-2 rounded-lg border border-border-glass bg-bg-primary hover:border-brand-purple/50 transition-all hover:scale-105 active:scale-95"
-          >
-            {isDark
-              ? <Moon className="w-4 h-4 text-brand-purple" />
-              : <Sun  className="w-4 h-4 text-brand-warning" />
-            }
-          </button>
 
-          <div className="w-[1px] h-4 bg-border-glass" />
 
           <button
             onClick={handleLogout}

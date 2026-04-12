@@ -6,7 +6,7 @@ import {
   ShieldAlert, Calendar, FileText, Activity,
   ExternalLink, Loader2, ClipboardX
 } from "lucide-react";
-import { getScanHistory, ScanRecord } from "../../lib/scan-history";
+import { getScanHistory, clearScanHistory, ScanRecord } from "../../lib/scan-history";
 
 function ScoreChip({ score }: { score: number }) {
   const color =
@@ -72,9 +72,28 @@ export default function HistoryPage() {
           </div>
           <h1 className="text-4xl font-black tracking-tight text-text-primary">Scan History</h1>
         </div>
-        <p className="text-text-secondary font-medium pl-14">
-          {loading ? "Loading your analyses…" : `${records.length} scan${records.length !== 1 ? "s" : ""} on record`}
-        </p>
+        <div className="flex items-center justify-between pl-14">
+          <p className="text-text-secondary font-medium">
+            {loading ? "Loading your analyses…" : `${records.length} scan${records.length !== 1 ? "s" : ""} on record`}
+          </p>
+          {!loading && records.length > 0 && (
+            <button
+              onClick={async () => {
+                const confirmed = confirm("Are you sure you want to permanently delete all your scan history? This action cannot be undone.");
+                if (confirmed) {
+                  setLoading(true);
+                  await clearScanHistory();
+                  setRecords([]);
+                  setPage(0);
+                  setLoading(false);
+                }
+              }}
+              className="flex items-center gap-2 px-4 py-2 bg-brand-error/10 text-brand-error font-bold rounded-lg hover:bg-brand-error/20 transition-colors text-sm"
+            >
+              <ClipboardX className="w-4 h-4" /> Clear Records
+            </button>
+          )}
+        </div>
       </div>
 
       {/* ── Table Card ─────────────────────────────────────────────────── */}

@@ -66,7 +66,7 @@ export async function saveAnalysis(
       overall_score:  overallScore,
       security_score: result?.scores?.security ?? 0,
       misconfig_score: result?.scores?.misconfiguration ?? 0,
-      ml_score:       result?.scores?.ml_score ?? null,
+      ml_score:       typeof result?.scores?.ml_score === "number" ? result.scores.ml_score : null,
       summary:        buildSummary(result),
       full_result:    result,
     });
@@ -92,4 +92,21 @@ export async function getScanHistory(limit = 50): Promise<ScanRecord[]> {
     return [];
   }
   return data as ScanRecord[];
+}
+
+/**
+ * Permanently deletes all history logs associated with the current user.
+ */
+export async function clearScanHistory(): Promise<void> {
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return;
+  
+  const { error } = await supabase
+    .from("scan_history")
+    .delete()
+    .eq("user_id", user.id);
+    
+  if (error) {
+    console.error("[scan-history] delete error:", error.message);
+  }
 }

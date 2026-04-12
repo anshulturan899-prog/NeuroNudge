@@ -9,17 +9,28 @@ import { useState, useEffect, useCallback } from "react";
  * because they all read from the same DOM class and storage entry.
  */
 export function useTheme() {
-  const [isDark, setIsDark] = useState(true);
+  const [theme, setThemeState] = useState<"light" | "dark">("dark");
 
   useEffect(() => {
-    const stored = localStorage.getItem("theme");
-    const dark = stored !== "light";
-    setIsDark(dark);
-    applyTheme(dark);
+    const handleThemeChange = () => {
+      const stored = localStorage.getItem("theme");
+      const currentTheme = stored === "light" ? "light" : "dark";
+      setThemeState(currentTheme);
+      applyTheme(currentTheme);
+    };
+
+    handleThemeChange(); // Apply on initial load
+
+    // Listen for custom event from other instances
+    window.addEventListener("theme-changed", handleThemeChange);
+    
+    return () => {
+      window.removeEventListener("theme-changed", handleThemeChange);
+    };
   }, []);
 
-  const applyTheme = (dark: boolean) => {
-    if (dark) {
+  const applyTheme = (currentTheme: "light" | "dark") => {
+    if (currentTheme === "dark") {
       document.documentElement.classList.remove("light");
       document.documentElement.classList.add("dark");
     } else {
@@ -29,13 +40,18 @@ export function useTheme() {
   };
 
   const toggleTheme = useCallback(() => {
-    setIsDark((prev) => {
-      const next = !prev;
-      localStorage.setItem("theme", next ? "dark" : "light");
-      applyTheme(next);
-      return next;
-    });
+    // Read the *current* state from local storage or fallback to our local state
+    // This avoids strict mode pure-function double execution side effects
+    const stored = localStorage.getItem("theme");
+    const currentTheme = stored === "light" ? "light" : "dark";
+    const nextTheme = currentTheme === "dark" ? "light" : "dark";
+    
+    localStorage.setItem("theme", nextTheme);
+    applyTheme(nextTheme);
+    setThemeState(nextTheme);
+    // Broadcast to other components
+    window.dispatchEvent(new Event("theme-changed"));
   }, []);
 
-  return { isDark, toggleTheme };
+  return { theme, toggleTheme };
 }

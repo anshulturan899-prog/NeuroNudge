@@ -19,7 +19,7 @@ export default function Login() {
     const checkSession = async () => {
       const { data } = await supabase.auth.getSession();
       if (data.session) {
-        if (data.session.user.email === "anshul@gmail.com") {
+        if (["anshul@gmail.com", "anshul2@gmail.com"].includes(data.session.user.email?.toLowerCase() || "")) {
           localStorage.setItem("isPremium", "true");
         }
         router.push("/");
@@ -39,7 +39,7 @@ export default function Login() {
         if (signUpError) throw signUpError;
         if (data.session) {
           document.cookie = "guardops_auth=1; path=/; max-age=86400";
-          if (email.toLowerCase() === "anshul@gmail.com") {
+          if (["anshul@gmail.com", "anshul2@gmail.com"].includes(email.toLowerCase())) {
             localStorage.setItem("isPremium", "true");
           }
           router.push("/");
@@ -51,7 +51,7 @@ export default function Login() {
         if (signInError) throw signInError;
         if (data.session) {
           document.cookie = "guardops_auth=1; path=/; max-age=86400";
-          if (email.toLowerCase() === "anshul@gmail.com") {
+          if (["anshul@gmail.com", "anshul2@gmail.com"].includes(email.toLowerCase())) {
             localStorage.setItem("isPremium", "true");
           }
           router.push("/");

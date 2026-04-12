@@ -2,8 +2,8 @@ import json
 import os
 from supabase import create_client, Client
 
-SUPABASE_URL = "https://pppeijsdjfwvueurkiaa.supabase.co"
-SUPABASE_KEY = "sb_publishable_nC3pB5CenS9ytYQBXRgSjA_3h1IBE_o"
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "https://pppeijsdjfwvueurkiaa.supabase.co")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "sb_publishable_nC3pB5CenS9ytYQBXRgSjA_3h1IBE_o")
 
 try:
     supabase: Client = create_client(SUPABASE_URL, SUPABASE_KEY)

@@ -171,25 +171,16 @@ def calculate_comprehensive_score(
     Severity hard-caps are applied last so critical/high issues can never be
     artificially propped up by benign components.
     """
-    print("\n[DEBUG] ── calculate_comprehensive_score ──────────────────────────")
-
     # ── Rule-based scores ────────────────────────────────────────────────────
     raw_sec  = calculate_score(security_issues)
     raw_misc = calculate_score(misconfig_issues)
-    print(f"[DEBUG]   Rule-based security score : {raw_sec}")
-    print(f"[DEBUG]   Rule-based misconfig score: {raw_misc}")
 
     # ── ML contribution ──────────────────────────────────────────────────────
     if ml_applicable and isinstance(ml_score, (int, float)):
         ml_val = float(ml_score)
-        print(f"[DEBUG]   ML score (C/C++ applicable): {ml_val:.2f}")
         score = (ml_val * 0.20) + (raw_sec * 0.50) + (raw_misc * 0.30)
-        print(f"[DEBUG]   Weighted blend (ML 20% + Sec 50% + Misc 30%): {score:.2f}")
     else:
-        if not ml_applicable:
-            print("[DEBUG]   ML skipped – file type not supported by C/C++ model")
         score = (raw_sec * 0.60) + (raw_misc * 0.40)
-        print(f"[DEBUG]   Weighted blend (Sec 60% + Misc 40%): {score:.2f}")
 
     # ── Severity hard-caps ───────────────────────────────────────────────────
     all_issues = security_issues + misconfig_issues
@@ -198,13 +189,10 @@ def calculate_comprehensive_score(
 
     if has_critical:
         score = min(score, 20)
-        print("[DEBUG]   Hard cap applied: CRITICAL issue → score ≤ 20")
     elif has_high:
         score = min(score, 50)
-        print("[DEBUG]   Hard cap applied: HIGH issue → score ≤ 50")
 
     result = max(int(score), 0)
-    print(f"[DEBUG]   Final comprehensive score: {result}")
     return result
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -334,51 +322,27 @@ def full_analysis(code: str) -> dict:
     all_misconfig_issues = []
     file_results         = []
 
-    print("\n[DEBUG] ════════════════════════════════════════════")
-    print(f"[DEBUG] Starting full analysis on {len(parsed_files)} file(s)")
-    print("[DEBUG] ════════════════════════════════════════════")
-
     for f in parsed_files:
         name    = f["name"]
         content = f["content"]
         weight  = get_file_weight(name)
         ml_ok   = is_ml_supported(name)
 
-        print(f"\n[DEBUG] File: {name!r}  (weight={weight}, ML-eligible={ml_ok})")
-
         # ── Rule-based detection (ALL files) ─────────────────────────────────
         f_sec  = detect_issues(content, SECURITY_RULES)
         f_misc = detect_issues(content, MISCONFIG_RULES)
 
-        if f_sec:
-            print(f"[DEBUG]   Security issues detected:")
-            for iss in f_sec:
-                print(f"[DEBUG]     [{iss['severity']}] {iss['issue']}  (−{iss['penalty']})")
-        else:
-            print("[DEBUG]   No security issues detected")
-
-        if f_misc:
-            print(f"[DEBUG]   Misconfig issues detected:")
-            for iss in f_misc:
-                print(f"[DEBUG]     [{iss['severity']}] {iss['issue']}  (−{iss['penalty']})")
-        else:
-            print("[DEBUG]   No misconfig issues detected")
-
         # ── ML model (C/C++ files only) ───────────────────────────────────────
         if ml_ok:
             f_ml_score, f_cwe = security_score(content, filename=name)
-            print(f"[DEBUG]   ML score: {f_ml_score}  CWE: {f_cwe}")
         else:
             f_ml_score = None
             f_cwe      = "N/A (ML not applicable)"
-            print("[DEBUG]   ML score: SKIPPED")
 
         # ── Per-file composite score ──────────────────────────────────────────
         overall   = calculate_comprehensive_score(f_ml_score, ml_ok, f_sec, f_misc)
         sec_score = calculate_score(f_sec)
         misc_score= calculate_score(f_misc)
-
-        print(f"[DEBUG]   Per-file scores → overall={overall}  sec={sec_score}  misc={misc_score}")
 
         # ── Accumulate ────────────────────────────────────────────────────────
         for issue in f_sec:
@@ -413,13 +377,6 @@ def full_analysis(code: str) -> dict:
         final_overall = final_sec = final_misc = 100
         final_ml = None
 
-    print("\n[DEBUG] ── Aggregate Results ──────────────────────────────────────")
-    print(f"[DEBUG]   Final security score     : {final_sec}")
-    print(f"[DEBUG]   Final misconfig score    : {final_misc}")
-    print(f"[DEBUG]   Final ML score           : {final_ml if final_ml is not None else 'N/A (no C/C++ files)'}")
-    print(f"[DEBUG]   Final overall score      : {final_overall}")
-    print("[DEBUG] ════════════════════════════════════════════\n")
-
     # ── Pick worst CWE across all C/C++ files ────────────────────────────────
     worst_cwe = "No Threat Detected"
     file_results.sort(key=lambda x: x["overall"])
@@ -436,11 +393,25 @@ def full_analysis(code: str) -> dict:
 
     ai_exp = ai_explain(ai_payload)
 
+    # ── Map ML Score Fallback ────────────────────────────────────────────────
+    # If ML model skipped (not C/C++), map the UI ML Score to the AI LLM output
+    # or fallback to our structural logic's combination score.
+    ml_display_score = final_ml
+    if ml_display_score is None:
+        try:
+            ai_score = ai_exp.get("ai_security_score")
+            if isinstance(ai_score, (int, float)):
+                ml_display_score = int(ai_score)
+            else:
+                ml_display_score = int((final_sec * 0.6) + (final_misc * 0.4))
+        except:
+            ml_display_score = int((final_sec * 0.6) + (final_misc * 0.4))
+
     return {
         "scores": {
             "security":        final_sec,
             "misconfiguration": final_misc,
-            "ml_score":        final_ml if final_ml is not None else "N/A",
+            "ml_score":        ml_display_score,
             "overall_score":   final_overall
         },
         "ml": {
@@ -472,7 +443,7 @@ def analyze_code(code: str) -> dict:
 # ─────────────────────────────────────────────────────────────────────────────
 
 def ai_chat(message: str) -> str:
-    CHAT_PROMPT = "You are Saarthi, an expert programming and security assistant. Respond concisely and helpfully to the user's inquiry."
+    CHAT_PROMPT = "You are CodeAssistant AI, an expert programming assistant. Respond concisely and helpfully to the user's inquiry."
     api_key = os.getenv("NVIDIA_API_KEY", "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")
     try:
         response = requests.post(

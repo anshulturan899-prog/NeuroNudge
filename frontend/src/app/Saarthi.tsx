@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 import axios from "axios";
+import { API_BASE_URL } from "../lib/config";
+
 import { MessageSquare, X, Send, Loader2 } from "lucide-react";
 import { usePathname } from "next/navigation";
 
@@ -23,7 +25,7 @@ export default function Saarthi() {
     setChatLoading(true);
 
     try {
-      const res = await axios.post("http://localhost:8000/chat", {
+      const res = await axios.post(`${API_BASE_URL}/chat`, {
         message: userMsg,
       });
       setMessages((prev) => [...prev, { role: "bot", text: res.data.response }]);

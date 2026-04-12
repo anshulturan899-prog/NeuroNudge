@@ -20,7 +20,7 @@ import { useTheme } from "../lib/useTheme";
 
 export default function Sidebar() {
   const [isOpen, setIsOpen] = useState(false);
-  const { isDark, toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -134,17 +134,17 @@ export default function Sidebar() {
                        hover:bg-bg-primary hover:text-text-primary transition-colors group"
           >
             <div className="flex items-center gap-3">
-              {isDark
+              {theme === "dark"
                 ? <Moon className="w-4 h-4 text-brand-purple" />
                 : <Sun  className="w-4 h-4 text-brand-warning" />
               }
-              <span>{isDark ? "Dark Mode" : "Light Mode"}</span>
+              <span>{theme === "dark" ? "Night Mode" : "Day Mode"}</span>
             </div>
             {/* Mini toggle pill */}
             <div className={`relative w-8 h-4 rounded-full transition-colors duration-300
-              ${isDark ? "bg-brand-purple/30" : "bg-brand-warning/30"}`}>
+              ${theme === "dark" ? "bg-brand-purple/30" : "bg-brand-warning/30"}`}>
               <span className={`absolute top-0.5 w-3 h-3 rounded-full transition-all duration-300
-                ${isDark ? "left-[18px] bg-brand-purple" : "left-0.5 bg-brand-warning"}`} />
+                ${theme === "dark" ? "left-[18px] bg-brand-purple" : "left-0.5 bg-brand-warning"}`} />
             </div>
           </button>
 

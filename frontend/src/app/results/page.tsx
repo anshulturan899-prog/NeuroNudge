@@ -135,7 +135,7 @@ const SciFiRadarChart = ({ title, subTitle = "Reasons", score, issues, fixedCate
               )
             })}
 
-            {labels.map((L, i) => (
+            {labels.map((L: any, i: number) => (
               <text
                 key={'lbl' + i}
                 x={L.x}
@@ -178,6 +178,19 @@ export default function ResultsPage() {
     </div>
   );
 
+  let displayMlScore = result.scores?.ml_score;
+  let isAiFallback = false;
+
+  if (displayMlScore === null || displayMlScore === "N/A" || displayMlScore === undefined) {
+    if (result.ai_explanation?.ai_security_score && result.ai_explanation.ai_security_score !== "N/A") {
+      displayMlScore = result.ai_explanation.ai_security_score;
+      isAiFallback = true;
+    } else {
+      displayMlScore = Math.round((result.scores.security * 0.6) + (result.scores.misconfiguration * 0.4));
+      isAiFallback = true;
+    }
+  }
+
   return (
     <div className="max-w-7xl mx-auto px-6 pb-12 flex flex-col gap-8 relative">
       <div className="flex items-center justify-between">
@@ -218,8 +231,10 @@ export default function ResultsPage() {
             </div>
 
             <div className="col-span-1 p-6 rounded-2xl glass-card flex flex-col items-center justify-center gap-2 hover:-translate-y-1 transition-transform border border-brand-success/20 bg-brand-success/5 shadow-[0_0_15px_rgba(74,222,128,0.1)] min-h-[150px]">
-              <div className="text-xs font-bold text-brand-success uppercase tracking-wider text-center">ML Predicted<br />(C/C++)</div>
-              <div className="text-6xl font-black text-text-primary drop-shadow-md">{result.scores.ml_score ?? 'N/A'}</div>
+              <div className="text-xs font-bold text-brand-success uppercase tracking-wider text-center flex flex-col items-center justify-center gap-1">
+                {isAiFallback ? <><span>AI Predicted</span><span className="opacity-70">(Fallback)</span></> : <><span>ML Predicted</span><span className="opacity-70">(C/C++)</span></>}
+              </div>
+              <div className="text-6xl font-black text-text-primary drop-shadow-md">{displayMlScore}</div>
             </div>
 
             <div className="col-span-1 p-6 rounded-2xl glass-card flex flex-col items-center justify-center gap-2 hover:-translate-y-1 transition-transform border border-brand-purple/20 bg-brand-purple/5 shadow-[0_0_15px_rgba(139,92,246,0.1)] min-h-[150px]">
@@ -309,8 +324,16 @@ export default function ResultsPage() {
             <h3 className="text-sm font-bold text-text-muted mb-4 uppercase tracking-widest flex items-center gap-2">
               <Terminal className="w-4 h-4 text-brand-error" /> Reflected Issues in Code
             </h3>
-            <pre className="text-sm text-brand-info font-mono whitespace-pre-wrap leading-relaxed overflow-x-auto">
-              {result.ai_explanation.code_with_fixes}
+            <pre className="text-sm font-mono whitespace-pre-wrap leading-relaxed overflow-x-auto">
+              {result.ai_explanation.code_with_fixes.split('\n').map((line: string, i: number) => {
+                const isComment = line.trim().startsWith('//') || line.trim().startsWith('#');
+                return (
+                  <span key={i} className={isComment ? "text-brand-success" : "text-text-primary"}>
+                    {line}
+                    {'\n'}
+                  </span>
+                );
+              })}
             </pre>
           </div>
         )}

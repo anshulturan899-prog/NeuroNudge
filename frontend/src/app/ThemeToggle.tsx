@@ -4,7 +4,7 @@ import { Sun, Moon } from "lucide-react";
 import { useTheme } from "../lib/useTheme";
 
 export function ThemeToggle() {
-  const { isDark, toggleTheme } = useTheme();
+  const { theme, toggleTheme } = useTheme();
 
   return (
     <button
@@ -17,7 +17,7 @@ export function ThemeToggle() {
                  active:scale-95 transition-all duration-200
                  flex items-center justify-center backdrop-blur-md"
     >
-      {isDark
+      {theme === "dark"
         ? <Moon className="w-5 h-5 text-brand-purple" />
         : <Sun  className="w-5 h-5 text-brand-warning" />
       }

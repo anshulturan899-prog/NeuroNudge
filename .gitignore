@@ -41,3 +41,6 @@ Thumbs.db
 # ─── Scratch / Temp files ────────────────────────────────────────────────────
 backend/scratch/
 take_insp.py
+
+# Local Netlify folder
+.netlify
