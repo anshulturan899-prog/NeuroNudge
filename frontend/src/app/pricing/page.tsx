@@ -23,7 +23,7 @@ export default function Pricing() {
       <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto gap-5 relative z-10">
         <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-border-glass bg-bg-secondary text-brand-purple text-sm font-semibold mb-2 shadow-lg backdrop-blur-md">
            <Zap className="w-4 h-4 text-brand-purple fill-brand-purple/20" />
-           GuardOps Pro
+           NeuroNudge Pro
         </div>
         <h1 className="text-5xl md:text-7xl font-black tracking-tighter leading-tight">
           Pricing that scales with your <span className="gradient-text">security needs.</span>

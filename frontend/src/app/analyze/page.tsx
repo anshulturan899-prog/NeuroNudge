@@ -2,8 +2,6 @@
 
 import { useState, useRef, useEffect } from "react";
 import axios from "axios";
-import { API_BASE_URL } from "../../lib/config";
-
 import { Loader2, ShieldAlert, Terminal, Code2, UploadCloud, FileCode2, Trash2, Github } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -81,7 +79,7 @@ export default function AnalyzePage() {
     try {
       let res;
       if (activeTab === "github") {
-        res = await axios.post(`${API_BASE_URL}/analyze_github`, {
+        res = await axios.post("http://127.0.0.1:8001/analyze_github", {
           github_url: githubUrl,
           mode: githubMode,
           project_name: projectName,
@@ -98,7 +96,7 @@ export default function AnalyzePage() {
         } else {
           finalCode = uploadedFiles.map(f => `--- FILE: ${f.name} ---\n${f.content}\n`).join("\n");
         }
-        res = await axios.post(`${API_BASE_URL}/analyze`, {
+        res = await axios.post("http://127.0.0.1:8001/analyze", {
           code: finalCode,
           project_name: projectName,
         });

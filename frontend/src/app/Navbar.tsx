@@ -20,7 +20,7 @@ export function Navbar() {
           <div className="w-8 h-8 rounded-lg btn-gradient flex items-center justify-center shadow-lg group-hover:scale-105 transition-transform">
             <ShieldAlert className="w-5 h-5 text-white" />
           </div>
-          <span className="font-black text-xl tracking-tight text-text-primary">GuardOps</span>
+          <span className="font-black text-xl tracking-tight text-text-primary">NeuroNudge</span>
         </Link>
 
         <nav className="text-sm font-bold text-text-secondary flex items-center gap-6">

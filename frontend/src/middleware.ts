@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 export function middleware(request: NextRequest) {
-  const authCookie = request.cookies.get('guardops_auth');
+  const authCookie = request.cookies.get('neuronudge_auth');
   
   // If no auth cookie and trying to access protected routes, redirect to login
   if (!authCookie) {

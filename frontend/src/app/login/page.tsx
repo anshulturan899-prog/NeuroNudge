@@ -38,7 +38,7 @@ export default function Login() {
         const { data, error: signUpError } = await supabase.auth.signUp({ email, password });
         if (signUpError) throw signUpError;
         if (data.session) {
-          document.cookie = "guardops_auth=1; path=/; max-age=86400";
+          document.cookie = "neuronudge_auth=1; path=/; max-age=86400";
           if (["anshul@gmail.com", "anshul2@gmail.com"].includes(email.toLowerCase())) {
             localStorage.setItem("isPremium", "true");
           }
@@ -50,7 +50,7 @@ export default function Login() {
         const { data, error: signInError } = await supabase.auth.signInWithPassword({ email, password });
         if (signInError) throw signInError;
         if (data.session) {
-          document.cookie = "guardops_auth=1; path=/; max-age=86400";
+          document.cookie = "neuronudge_auth=1; path=/; max-age=86400";
           if (["anshul@gmail.com", "anshul2@gmail.com"].includes(email.toLowerCase())) {
             localStorage.setItem("isPremium", "true");
           }
@@ -79,7 +79,7 @@ export default function Login() {
             {isSignUp ? "Create Account" : "Welcome back"}
           </h2>
           <p className="text-text-secondary text-sm font-medium">
-            {isSignUp ? "Sign up to secure your code architecture" : "Sign in to your GuardOps account"}
+            {isSignUp ? "Sign up to secure your code architecture" : "Sign in to your NeuroNudge account"}
           </p>
         </div>
 

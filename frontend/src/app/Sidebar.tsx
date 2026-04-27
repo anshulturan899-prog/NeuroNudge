@@ -84,7 +84,7 @@ export default function Sidebar() {
           </div>
           <div>
             <h2 className="font-black text-base tracking-tight text-text-primary leading-none mb-0.5">
-              GuardOps
+              NeuroNudge
             </h2>
             <p className="text-[9px] uppercase tracking-widest text-text-muted font-bold">
               Security Hub

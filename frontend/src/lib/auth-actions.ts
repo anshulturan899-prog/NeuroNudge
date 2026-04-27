@@ -12,7 +12,7 @@ export const handleLogout = async (router: any) => {
     await supabase.auth.signOut();
     
     // Neutralize legacy mock cookie
-    document.cookie = "guardops_auth=; Max-Age=0; path=/";
+    document.cookie = "neuronudge_auth=; Max-Age=0; path=/";
     
     // Clear local storage items (if any, like isPremium)
     localStorage.removeItem("isPremium");
